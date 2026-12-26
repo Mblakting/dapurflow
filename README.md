@@ -64,3 +64,110 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# DapurFlow - Smart Catering, BOM & Production Intelligence
+
+TRASCOM 2027 Web/Mobile Apps | Sub-tema Kehidupan Sehari-hari & Keuangan
+
+> **Mode Demo - Data Simulasi.** Seluruh akun, pelanggan, pesanan, dan transaksi dalam proyek ini adalah data demonstrasi UMKM katering fiktif, bukan data usaha nyata.
+
+## Fitur Unggulan
+
+- BOM explosion lintas menu dengan perhitungan HPP presisi `bcmath`.
+- State machine produksi atomik dengan `lockForUpdate()`, idempotency stok, dan refund dari riwayat gerak stok.
+- QR tracking 40 karakter, pembayaran DP/pelunasan, invoice dan label dapur print-friendly.
+- Weighted Moving Average empat minggu untuk kebutuhan bahan.
+- Matrix profitabilitas menu dengan kuadran Bintang, Andalan Volume, Margin Tinggi, dan Evaluasi.
+
+## Arsitektur
+
+```mermaid
+flowchart LR
+    U[Browser Blade + Alpine] --> R[Routes & Middleware RBAC]
+    R --> C[Controller Tipis]
+    C --> S1[BomCalculatorService]
+    C --> S2[OrderService]
+    C --> S3[AnalyticsService]
+    S1 --> DB[(MySQL/MariaDB)]
+    S2 --> DB
+    S3 --> DB
+```
+
+## Tech Stack
+
+| Lapisan | Teknologi |
+|---|---|
+| Backend | Laravel 11, PHP 8.2+ |
+| Database | MySQL/MariaDB |
+| Frontend | Blade, Tailwind CSS, Alpine.js, Chart.js |
+| Build | Vite |
+| QR | chillerlan/php-qrcode (SVG Data URI) |
+| Presisi | bcmath |
+
+## Akun Demo
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@dapurflow.local` | `AdminDemo123!` |
+| Operator | `operator@dapurflow.local` | `OperatorDemo123!` |
+
+## Instalasi Lokal Windows (PowerShell)
+
+```powershell
+git clone <URL_REPOSITORY> dapurflow
+cd dapurflow
+composer install
+npm install
+Copy-Item .env.example .env
+php artisan key:generate
+```
+
+Aktifkan MySQL di XAMPP, buat database `dapurflow_db`, lalu sesuaikan `.env`:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=dapurflow_db
+DB_USERNAME=root
+DB_PASSWORD=
+SESSION_DRIVER=database
+SESSION_LIFETIME=60
+SESSION_HTTP_ONLY=true
+SESSION_SAME_SITE=lax
+```
+
+```powershell
+php artisan migrate:fresh --seed
+npm run build
+php artisan serve
+```
+
+### Troubleshooting
+
+- PHP 8.2-8.4 direkomendasikan. PHP 8.5 dapat berjalan tetapi menghasilkan beberapa deprecation notice Laravel lama.
+- Aktifkan `curl`, `pdo_mysql`, `mbstring`, `bcmath`, `gd`, dan `fileinfo` di `php.ini`.
+- Jika XAMPP MySQL menolak root dengan error `1130`, periksa akun grant `mysql.user` atau akses via phpMyAdmin. Jangan ubah `.env` ke SQLite untuk produksi.
+
+## Analitik dan Database
+
+- Query evaluasi MySQL/MariaDB: `database/sql/analytics_queries.sql`
+- Session Laravel: `sessions`
+- 10 tabel domain memakai foreign key, DECIMAL, snapshot harga/HPP, dan guard `stock_deducted_at`.
+
+## Verifikasi
+
+```powershell
+php artisan test
+npm run build
+php artisan optimize:clear
+git status
+```
+
+## Struktur Penting
+
+- `app/Services/BomCalculatorService.php`
+- `app/Services/OrderService.php`
+- `app/Services/AnalyticsService.php`
+- `app/Http/Middleware/`
+- `app/Http/Requests/`
+- `tests/Feature/`

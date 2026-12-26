@@ -5,15 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\Customer;
 use App\Models\Ingredient;
 use App\Models\Order;
+use App\Services\AnalyticsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, AnalyticsService $analytics)
     {
         $activeStatuses = ['pending', 'confirmed', 'prepping', 'quality_check', 'ready'];
-
         $data = [
             'activeOrders' => Order::whereIn('status', $activeStatuses)->count(),
             'criticalIngredients' => Ingredient::whereColumn('stock_qty', '<', 'min_stock')->count(),
@@ -24,22 +24,19 @@ class DashboardController extends Controller
                 ->where('orders.status', '!=', 'cancelled')
                 ->sum('order_items.quantity'),
             'customerCount' => Customer::count(),
-            'upcomingOrders' => Order::with(['customer', 'items.menuItem'])
+            'upcomingOrders' => Order::with(['customer', 'items.menuItem'])->withSum('payments', 'amount')
                 ->whereIn('status', $activeStatuses)
                 ->where('event_date', '>=', now()->toDateString())
                 ->orderBy('event_date')
                 ->orderBy('event_time')
-                ->limit(5)
+                ->limit(7)
                 ->get(),
-            'capacityAlerts' => DB::table('orders')
-                ->join('order_items', 'orders.id', '=', 'order_items.order_id')
-                ->select('orders.event_date', DB::raw('SUM(order_items.quantity) as total_portions'))
-                ->where('orders.event_date', '>=', now()->toDateString())
-                ->where('orders.status', '!=', 'cancelled')
-                ->groupBy('orders.event_date')
-                ->havingRaw('SUM(order_items.quantity) > ?', [config('dapurflow.daily_capacity_portions')])
-                ->orderBy('orders.event_date')
-                ->get(),
+            'kpi' => $analytics->getKpiSummary(),
+            'trend' => $analytics->getRevenueAndProfitTrend(14),
+            'statusBreakdown' => $analytics->getOrderStatusBreakdown(),
+            'capacityAlerts' => $analytics->getCapacityBottlenecks(7),
+            'criticalItems' => $analytics->getCriticalIngredients()->take(8),
+            'needsProcessing' => Order::whereIn('status', ['confirmed', 'prepping'])->count(),
         ];
 
         return view('dashboard', $data);

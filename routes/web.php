@@ -9,6 +9,7 @@ use App\Http\Controllers\IngredientController;
 use App\Http\Controllers\MenuItemController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PublicTrackingController;
+use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => auth()->check()
@@ -77,4 +78,6 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/bom-planner', [BomPlannerController::class, 'index'])->name('bom-planner');
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->middleware('role:admin')->name('audit-logs');
+    Route::get('/reports', [ReportController::class, 'index'])->middleware('role:admin')->name('reports.index');
+    Route::get('/reports/export-csv', [ReportController::class, 'exportCsv'])->middleware('role:admin')->name('reports.export-csv');
 });

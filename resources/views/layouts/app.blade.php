@@ -21,7 +21,7 @@
             @if(auth()->user()->role === 'admin')
                 <div class="my-3 border-t border-slate-700"></div>
                 <a href="{{ route('menus.index') }}" class="block rounded-lg px-3 py-2.5 {{ request()->routeIs('menus.*') ? 'bg-saffron text-white' : 'hover:bg-slate-700' }}">Menu &amp; Resep</a>
-                <span class="block rounded-lg px-3 py-2.5 text-slate-400">Analitik & SQL <span class="float-right rounded bg-slate-700 px-1.5 text-[10px]">Segera</span></span>
+                <a href="{{ route('reports.index') }}" class="block rounded-lg px-3 py-2.5 {{ request()->routeIs('reports.*') ? 'bg-saffron text-white' : 'hover:bg-slate-700' }}">Analitik &amp; SQL</a>
                 <a href="{{ route('audit-logs') }}" class="block rounded-lg px-3 py-2.5 {{ request()->routeIs('audit-logs') ? 'bg-saffron text-white' : 'hover:bg-slate-700' }}">Audit Log</a>
             @endif
         </nav>

@@ -1,30 +1,120 @@
 @extends('layouts.app')
 @section('title', 'Dashboard')
 @section('content')
+@php
+$statusLabels = config('dapurflow.status_labels');
+$statusColors = [
+    'pending' => '#D97706', 'confirmed' => '#64748B', 'prepping' => '#0284C7',
+    'quality_check' => '#7C3AED', 'ready' => '#059669', 'delivered' => '#059669', 'cancelled' => '#DC2626',
+];
+$statusChartLabels = collect(array_keys($statusBreakdown))->map(fn ($status) => $statusLabels[$status] ?? $status)->values();
+$statusChartData = collect(array_values($statusBreakdown))->values();
+$statusChartColors = collect(array_keys($statusBreakdown))->map(fn ($status) => $statusColors[$status] ?? '#64748B')->values();
+@endphp
 <div class="space-y-6">
-    @foreach($capacityAlerts as $alert)
-        <x-flash-alert type="warning">Kapasitas tanggal {{ \Carbon\Carbon::parse($alert->event_date)->format('d/m/Y') }}: {{ number_format($alert->total_portions) }} porsi melampaui batas harian {{ number_format(config('dapurflow.daily_capacity_portions')) }} porsi.</x-flash-alert>
-    @endforeach
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <x-kpi-card label="Pesanan Aktif" :value="$activeOrders" subtext="Pending sampai siap" color="amber"/>
-        <x-kpi-card label="Bahan Kritis" :value="$criticalIngredients" subtext="Di bawah stok minimum" color="red"/>
-        <x-kpi-card label="Porsi 7 Hari" :value="number_format($futurePortions)" subtext="Pesanan aktif mendatang" color="sky"/>
-        <x-kpi-card label="Total Pelanggan" :value="$customerCount" subtext="Personal, korporasi, event" color="emerald"/>
+        @if(auth()->user()->role === 'admin')
+            <x-kpi-card label="Omzet Bulan Ini" :value="'Rp '.number_format((float)$kpi['revenue_month'],0,',','.')" subtext="Pendapatan pesanan aktif" color="amber"/>
+            <x-kpi-card label="Profit &amp; Margin" :value="'Rp '.number_format((float)$kpi['gross_profit'],0,',','.')" :subtext="$kpi['margin_pct'].'% margin kotor'" color="emerald"/>
+        @else
+            <x-kpi-card label="Pesanan Aktif" :value="$kpi['active_orders']" subtext="Menunggu sampai siap" color="amber"/>
+            <x-kpi-card label="Porsi 7 Hari" :value="number_format($kpi['future_portions'])" subtext="Pesanan mendatang aktif" color="sky"/>
+        @endif
+        @if(auth()->user()->role === 'admin')
+            <x-kpi-card label="Pesanan Aktif" :value="$kpi['active_orders']" subtext="Pending sampai ready" color="sky"/>
+        @endif
+        <x-kpi-card label="Bahan Kritis" :value="$kpi['critical_ingredients']" subtext="Stok minimum atau lebih rendah" color="red"/>
+        @if(auth()->user()->role === 'operator')
+            <x-kpi-card label="Perlu Diproses" :value="$needsProcessing" subtext="Confirmed &amp; prepping" color="emerald"/>
+        @endif
     </div>
+
+    <div class="grid gap-6 lg:grid-cols-5">
+        <section class="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-3">
+            <h2 class="font-bold text-slate-800">{{ auth()->user()->role === 'admin' ? 'Omzet vs HPP — 14 Hari' : 'Porsi Terjadwal vs Kapasitas — 7 Hari' }}</h2>
+            <canvas id="primaryChart" class="mt-5 h-72 w-full"></canvas>
+        </section>
+        <section class="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-2">
+            <h2 class="font-bold text-slate-800">Komposisi Status Pesanan</h2>
+            <canvas id="statusChart" class="mx-auto mt-5 h-72 w-full"></canvas>
+        </section>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+        <section class="rounded-xl border border-slate-200 bg-white p-5">
+            <div class="flex items-center justify-between"><h2 class="font-bold">Peringatan Kapasitas 7 Hari</h2><a href="{{ route('bom-planner') }}" class="text-sm font-semibold text-saffron">BOM Planner</a></div>
+            <div class="mt-4 space-y-4">
+                @forelse($capacityAlerts as $alert)
+                    <div>
+                        <div class="flex justify-between text-sm"><span>{{ \Carbon\Carbon::parse($alert['event_date'])->format('d/m/Y') }}</span><span class="tabular-nums">{{ $alert['total_portions'] }}/{{ $alert['capacity'] }} porsi</span></div>
+                        <div class="mt-2 h-2 rounded bg-slate-100"><div class="h-2 rounded {{ $alert['status'] === 'overload' ? 'bg-red-600' : ($alert['status'] === 'padat' ? 'bg-amber-600' : 'bg-emerald-600') }}" style="width: {{ min(100, $alert['utilization_pct']) }}%"></div></div>
+                    </div>
+                @empty
+                    <p class="text-sm text-slate-500">Tidak ada pesanan mendatang yang melebihi ambang kapasitas.</p>
+                @endforelse
+            </div>
+        </section>
+        <section class="rounded-xl border border-slate-200 bg-white p-5">
+            <div class="flex items-center justify-between"><h2 class="font-bold">Bahan Kritis</h2><a href="{{ route('bom-planner') }}" class="text-sm font-semibold text-saffron">Daftar Belanja</a></div>
+            <div class="mt-4 divide-y">
+                @forelse($criticalItems as $item)
+                    <div class="flex justify-between py-3 text-sm"><span>{{ $item->name }}</span><span class="tabular-nums text-red-700">{{ number_format((float)$item->stock_qty,3,',','.') }} / {{ number_format((float)$item->min_stock,3,',','.') }} {{ $item->unit }}</span></div>
+                @empty
+                    <p class="text-sm text-slate-500">Tidak ada bahan di bawah stok minimum.</p>
+                @endforelse
+            </div>
+        </section>
+    </div>
+
     <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div class="border-b border-slate-200 px-5 py-4"><h2 class="font-bold text-slate-800">Pesanan Mendatang Terbaru</h2></div>
+        <div class="border-b border-slate-200 px-5 py-4"><h2 class="font-bold">7 Pesanan Mendatang</h2></div>
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="px-5 py-3">Kode</th><th class="px-5 py-3">Pelanggan</th><th class="px-5 py-3">Tanggal</th><th class="px-5 py-3">Porsi</th><th class="px-5 py-3">Status</th></tr></thead>
-                <tbody class="divide-y divide-slate-100">
+                <thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="px-4 py-3">Kode</th><th>Pelanggan</th><th>Tanggal</th><th class="text-right">Porsi</th><th>Status</th><th></th></tr></thead>
+                <tbody class="divide-y">
                 @forelse($upcomingOrders as $order)
-                    <tr><td class="px-5 py-3 font-semibold tabular-nums">{{ $order->order_code }}</td><td class="px-5 py-3">{{ $order->customer->name }}</td><td class="px-5 py-3 tabular-nums">{{ $order->event_date->format('d/m/Y') }}</td><td class="px-5 py-3 tabular-nums">{{ number_format($order->items->sum('quantity')) }}</td><td class="px-5 py-3"><x-status-badge :status="$order->status"/></td></tr>
+                    @php $portions = $order->items->sum('quantity'); @endphp
+                    <tr><td class="px-4 py-3 font-mono text-xs">{{ $order->order_code }}</td><td>{{ $order->customer->name }}</td><td class="tabular-nums">{{ $order->event_date->format('d/m/Y') }}</td><td class="text-right tabular-nums">{{ number_format($portions) }}</td><td><x-status-badge :status="$order->status"/></td><td class="pr-4 text-right"><a href="{{ route('orders.show',$order) }}" class="text-saffron">Detail</a></td></tr>
                 @empty
-                    <tr><td colspan="5" class="px-5 py-8 text-center text-slate-500">Belum ada pesanan mendatang aktif.</td></tr>
+                    <tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Belum ada pesanan mendatang.</td></tr>
                 @endforelse
                 </tbody>
             </table>
         </div>
     </section>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const trendLabels = @json($trend['labels']);
+    const statusLabels = @json($statusChartLabels);
+    const statusData = @json($statusChartData);
+    const statusColors = @json($statusChartColors);
+    const capacity = @json($capacityAlerts);
+    @if(auth()->user()->role === 'admin')
+    new window.Chart(document.getElementById('primaryChart'), {
+        type: 'line',
+        data: { labels: trendLabels, datasets: [
+            { label: 'Omzet', data: @json($trend['revenue']), borderColor: '#D97706', backgroundColor: '#D97706', tension: 0.25 },
+            { label: 'HPP', data: @json($trend['hpp']), borderColor: '#1E293B', backgroundColor: '#1E293B', tension: 0.25 }
+        ]},
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+    @else
+    new window.Chart(document.getElementById('primaryChart'), {
+        type: 'bar',
+        data: { labels: capacity.map(x => x.event_date), datasets: [
+            { label: 'Porsi Terjadwal', data: capacity.map(x => x.total_portions), backgroundColor: '#D97706' },
+            { label: 'Kapasitas', data: capacity.map(x => x.capacity), type: 'line', borderColor: '#1E293B', borderDash: [5,5], pointRadius: 0 }
+        ]},
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+    @endif
+    new window.Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: { labels: statusLabels, datasets: [{ data: statusData, backgroundColor: statusColors }]},
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+});
+</script>
 @endsection
