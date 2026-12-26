@@ -1,0 +1,10 @@
+@extends('layouts.app')
+@section('title',isset($ingredient)?'Edit Bahan':'Tambah Bahan')
+@section('content')
+<form method="POST" action="{{isset($ingredient)?route('ingredients.update',$ingredient):route('ingredients.store')}}" class="max-w-2xl space-y-4 rounded-xl border bg-white p-6">@csrf @if(isset($ingredient))@method('PUT')@endif
+@foreach(['code'=>'Kode','name'=>'Nama','unit'=>'Satuan','stock_qty'=>'Stok Awal','min_stock'=>'Stok Minimum','unit_cost'=>'Harga Satuan'] as $field=>$label)
+@if(!isset($ingredient)||!in_array($field,['stock_qty'],true))<label class="block text-sm font-semibold">{{$label}}@if($field==='unit')<select name="unit" class="mt-1 w-full rounded border px-3 py-2">@foreach(['kg','gram','liter','ml','pcs','ekor'] as $u)<option value="{{$u}}" @selected(old('unit',$ingredient->unit??'')==$u)>{{$u}}</option>@endforeach</select>@else<input name="{{$field}}" type="{{in_array($field,['stock_qty','min_stock','unit_cost'])?'number':'text'}}" step="0.001" value="{{old($field,$ingredient->$field??'')}}" class="mt-1 w-full rounded border px-3 py-2" required>@endif</label>@endif
+@endforeach
+@if($errors->any())<x-flash-alert type="error">{{$errors->first()}}</x-flash-alert>@endif<button class="rounded-lg bg-saffron px-5 py-2 font-semibold text-white">Simpan</button></form>
+@if(isset($ingredient))<form method="POST" action="{{route('ingredients.adjust-stock',$ingredient)}}" class="mt-5 max-w-2xl rounded-xl border bg-white p-6" x-data><h3 class="mb-3 font-bold">Penyesuaian Stok</h3>@csrf<div class="grid gap-3 sm:grid-cols-2"><select name="direction" class="rounded border px-3 py-2"><option value="masuk">Masuk</option><option value="keluar">Keluar</option></select><input name="quantity" type="number" min="0.001" step="0.001" placeholder="Jumlah" class="rounded border px-3 py-2" required><input name="movement_type" type="hidden" value="adjustment"><input name="note" placeholder="Alasan penyesuaian" class="rounded border px-3 py-2 sm:col-span-2" required></div><button class="mt-3 rounded bg-slatebrand px-4 py-2 text-white">Sesuaikan</button></form>@endif
+@endsection

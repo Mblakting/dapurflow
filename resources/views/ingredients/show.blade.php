@@ -1,0 +1,5 @@
+@extends('layouts.app')
+@section('title','Detail Bahan')
+@section('content')
+<div class="rounded-xl border bg-white p-6"><h2 class="text-xl font-bold">{{$ingredient->name}}</h2><p class="text-sm text-slate-500">{{$ingredient->code}} · {{$ingredient->unit}}</p><div class="mt-4 grid grid-cols-2 gap-4"><x-kpi-card label="Stok" :value="number_format((float)$ingredient->stock_qty,3)" subtext="{{$ingredient->unit}}"/><x-kpi-card label="Minimum" :value="number_format((float)$ingredient->min_stock,3)" subtext="{{$ingredient->unit}}"/></div></div>
+<section class="mt-6 overflow-hidden rounded-xl border bg-white"><h3 class="border-b px-5 py-4 font-bold">Riwayat Stok</h3><table class="w-full text-sm">@foreach($movements as $m)<tr class="border-t"><td class="px-5 py-3">{{$m->movement_type}}</td><td class="px-5 py-3 tabular-nums">{{number_format((float)$m->quantity,3)}} {{$ingredient->unit}}</td><td class="px-5 py-3">{{$m->note}}</td><td class="px-5 py-3">{{$m->created_at->format('d/m/Y H:i')}}</td></tr>@endforeach</table><div class="p-4">{{$movements->links()}}</div></section>@endsection

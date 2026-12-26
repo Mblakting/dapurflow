@@ -1,0 +1,5 @@
+@extends('layouts.app')
+@section('title','Menu &amp; Resep')
+@section('content')
+<div class="mb-5 flex justify-between"><form><input name="search" value="{{request('search')}}" placeholder="Cari menu/kode" class="rounded-lg border px-3 py-2"><button class="ml-2 rounded bg-slatebrand px-4 py-2 text-white">Cari</button></form>@if(auth()->user()->role==='admin')<a href="{{route('menus.create')}}" class="rounded-lg bg-saffron px-4 py-2 font-semibold text-white">Tambah Menu</a>@endif</div>
+<div class="grid gap-4 md:grid-cols-2">@foreach($menus as $menu)<a href="{{route('menus.show',$menu)}}" class="rounded-xl border bg-white p-5"><div class="flex justify-between"><h3 class="font-bold">{{$menu->name}}</h3><span class="text-xs text-slate-500">{{$menu->recipe_ingredients_count}} bahan</span></div><p class="mt-2 text-sm text-slate-500">{{$menu->category}}</p><p class="mt-3 font-bold tabular-nums">Rp {{number_format((float)$menu->selling_price,0,',','.')}}</p></a>@endforeach</div><div class="mt-5">{{$menus->links()}}</div>@endsection
