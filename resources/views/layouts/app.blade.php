@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title', 'DapurFlow')</title>
+    @vite(['resources/css/app.css','resources/js/app.js'])
+</head>
+<body class="bg-slate-50 text-slate-900" x-data="{ sidebarOpen:false }">
+    <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" class="fixed inset-y-0 left-0 z-40 w-64 bg-slatebrand text-slate-200 transition-transform lg:translate-x-0">
+        <div class="flex h-16 items-center justify-between px-5">
+            <a href="{{ route('dashboard') }}" class="text-lg font-bold text-white">DapurFlow</a>
+            <button @click="sidebarOpen=false" class="lg:hidden">✕</button>
+        </div>
+        <nav class="space-y-1 px-3 py-4 text-sm">
+            <a href="{{ route('dashboard') }}" class="block rounded-lg px-3 py-2.5 {{ request()->routeIs('dashboard') ? 'bg-saffron text-white' : 'hover:bg-slate-700' }}">Dashboard</a>
+            <span class="block rounded-lg px-3 py-2.5 text-slate-400">Pesanan <span class="float-right rounded bg-slate-700 px-1.5 text-[10px]">Segera</span></span>
+            <span class="block rounded-lg px-3 py-2.5 text-slate-400">Kalkulator BOM <span class="float-right rounded bg-slate-700 px-1.5 text-[10px]">Segera</span></span>
+            <span class="block rounded-lg px-3 py-2.5 text-slate-400">Bahan Baku <span class="float-right rounded bg-slate-700 px-1.5 text-[10px]">Segera</span></span>
+            <span class="block rounded-lg px-3 py-2.5 text-slate-400">Pelanggan <span class="float-right rounded bg-slate-700 px-1.5 text-[10px]">Segera</span></span>
+            @if(auth()->user()->role === 'admin')
+                <div class="my-3 border-t border-slate-700"></div>
+                <span class="block rounded-lg px-3 py-2.5 text-slate-400">Menu & Resep <span class="float-right rounded bg-slate-700 px-1.5 text-[10px]">Segera</span></span>
+                <span class="block rounded-lg px-3 py-2.5 text-slate-400">Analitik & SQL <span class="float-right rounded bg-slate-700 px-1.5 text-[10px]">Segera</span></span>
+                <a href="{{ route('admin.audit-check') }}" class="block rounded-lg px-3 py-2.5 {{ request()->routeIs('admin.audit-check') ? 'bg-saffron text-white' : 'hover:bg-slate-700' }}">Audit Log</a>
+            @endif
+        </nav>
+    </aside>
+    <div class="lg:pl-64">
+        <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 lg:px-8">
+            <div class="flex items-center gap-3">
+                <button @click="sidebarOpen=true" class="lg:hidden">☰</button>
+                <h1 class="font-bold text-slate-800">@yield('title', 'Dashboard')</h1>
+                @if(config('dapurflow.demo_mode'))<span class="hidden rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800 sm:inline">Mode Demo — Data Simulasi</span>@endif
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="hidden text-right sm:block"><p class="text-sm font-semibold">{{ auth()->user()->name }}</p><p class="text-xs capitalize text-slate-500">{{ auth()->user()->role }}</p></div>
+                <form method="POST" action="{{ route('logout') }}">@csrf<button class="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Logout</button></form>
+            </div>
+        </header>
+        <main class="p-4 lg:p-8">@yield('content')</main>
+    </div>
+</body>
+</html>
