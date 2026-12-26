@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title','Buat Pesanan &amp; Preview BOM')
+@section('title','Buat Pesanan & Preview BOM')
 @section('content')
 @php
 $menuData=$menus->map(fn($m)=>['id'=>$m->id,'name'=>$m->name,'selling_price'=>(float)$m->selling_price,'min_order_qty'=>$m->min_order_qty])->values();
@@ -8,9 +8,11 @@ $menuData=$menus->map(fn($m)=>['id'=>$m->id,'name'=>$m->name,'selling_price'=>(f
  eventDate:"{{old("event_date",now()->toDateString())}}", items:@json([["menu_item_id"=>"","quantity"=>10]]),
  preview:{items_summary:[],materials:[],capacity:{status:"aman",projected_portions:0,capacity:300,utilization_pct:0}},
  menus:@json($menuData), isLoading:false,
+ formatNumber(value,digits=3){return new Intl.NumberFormat("id-ID",{maximumFractionDigits:digits}).format(Number(value||0))},
+ formatRupiah(value){return new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(value||0))},
  add(){this.items.push({menu_item_id:"",quantity:10})},
  minQty(id){const m=this.menus.find(x=>x.id==id);return m?m.min_order_qty:1},
- async previewBom(){this.isLoading=true;try{const r=await fetch("{{route("orders.preview-bom")}}",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-TOKEN":"{{csrf_token()}","Accept":"application/json"},body:JSON.stringify({event_date:this.eventDate,items:this.items})});const d=await r.json();if(r.ok)this.preview=d;}finally{this.isLoading=false}}
+ async previewBom(){this.isLoading=true;try{const r=await fetch("{{route("orders.preview-bom")}}",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-TOKEN":"{{csrf_token()}}","Accept":"application/json"},body:JSON.stringify({event_date:this.eventDate,items:this.items})});const d=await r.json();if(r.ok)this.preview=d;}finally{this.isLoading=false}}
 }' @input.debounce.350ms="previewBom()" class="grid gap-6 lg:grid-cols-3">
 @csrf
 <div class="space-y-5 rounded-xl border bg-white p-6 lg:col-span-2">
@@ -21,9 +23,9 @@ $menuData=$menus->map(fn($m)=>['id'=>$m->id,'name'=>$m->name,'selling_price'=>(f
 </div>
 <aside class="h-fit rounded-xl border bg-white p-5 lg:sticky lg:top-24">
 <button type="button" @click="previewBom()" class="w-full rounded bg-saffron py-2 font-semibold text-white">Hitung Kebutuhan &amp; BOM</button>
-<div class="mt-4 rounded-lg border p-3"><p class="text-xs text-slate-500">Kapasitas Harian Dapur</p><p class="mt-1 font-bold" x-text="preview.capacity.status.toUpperCase()"></p><p class="text-sm tabular-nums" x-text="preview.capacity.projected_portions+' / '+preview.capacity.capacity+' porsi ('+preview.capacity.utilization_pct+'%)'"></p></div>
-@if(auth()->user()->role==='admin')<div class="mt-4 space-y-2 text-sm"><p>Total Harga <strong class="float-right tabular-nums" x-text="preview.total_amount||'0.00'"></strong></p><p>Total HPP <strong class="float-right tabular-nums" x-text="preview.total_hpp||'0.00'"></strong></p><p>Margin <strong class="float-right tabular-nums" x-text="(preview.margin_pct||'0.00')+'%'"></strong></p></div>@endif
-<div class="mt-5"><h4 class="mb-2 font-bold">Kecukupan Bahan</h4><template x-for="m in preview.materials" :key="m.ingredient_id"><div class="mb-2 flex justify-between border-b pb-2 text-sm"><div><p x-text="m.name"></p><p class="text-xs" :class="m.status=='defisit'?'text-red-600':(m.status=='menipis'?'text-amber-700':'text-emerald-700')" x-text="m.status.toUpperCase()"></p></div><div class="text-right tabular-nums"><p x-text="m.required_qty+' '+m.unit"></p><p class="text-xs" x-text="'Kurang '+m.deficit_qty"></p></div></div></template></div>
+<div class="mt-4 rounded-lg border p-3"><p class="text-xs text-slate-500">Kapasitas Harian Dapur</p><p class="mt-1 font-bold" x-text="preview.capacity.status.toUpperCase()"></p><p class="text-sm tabular-nums" x-text="formatNumber(preview.capacity.projected_portions,0)+' / '+formatNumber(preview.capacity.capacity,0)+' porsi ('+formatNumber(preview.capacity.utilization_pct,1)+'%)'"></p></div>
+@if(auth()->user()->role==='admin')<div class="mt-4 space-y-2 text-sm"><p>Total Harga <strong class="float-right tabular-nums" x-text="formatRupiah(preview.total_amount)"></strong></p><p>Total HPP <strong class="float-right tabular-nums" x-text="formatRupiah(preview.total_hpp)"></strong></p><p>Margin <strong class="float-right tabular-nums" x-text="formatNumber(preview.margin_pct,2)+'%'"></strong></p></div>@endif
+<div class="mt-5"><h4 class="mb-2 font-bold">Kecukupan Bahan</h4><template x-for="m in preview.materials" :key="m.ingredient_id"><div class="mb-2 flex justify-between border-b pb-2 text-sm"><div><p x-text="m.name"></p><p class="text-xs" :class="m.status=='defisit'?'text-red-600':(m.status=='menipis'?'text-amber-700':'text-emerald-700')" x-text="m.status.toUpperCase()"></p></div><div class="text-right tabular-nums"><p x-text="formatNumber(m.required_qty)+' '+m.unit"></p><p class="text-xs" x-text="'Kurang '+formatNumber(m.deficit_qty)"></p></div></div></template></div>
 <button class="mt-5 w-full rounded-lg bg-slatebrand py-3 font-semibold text-white">Simpan Pesanan</button>
 </aside>
 </form>

@@ -23,13 +23,19 @@ class ReportController extends Controller
     public function exportCsv(ReportFilterRequest $request, AnalyticsService $analytics)
     {
         $type = $request->query('type', 'menu');
-        if (! in_array($type, ['menu', 'ingredients', 'capacity'], true)) {
+        if (! in_array($type, ['menu', 'ingredients', 'capacity', 'profitability', 'forecast', 'revenue'], true)) {
             abort(422, 'Jenis laporan CSV tidak valid.');
         }
-        $data = match ($type) {
+        $dataType = match ($type) {
+            'profitability' => 'menu',
+            'forecast' => 'ingredients',
+            default => $type,
+        };
+        $data = match ($dataType) {
             'menu' => $analytics->getMenuProfitabilityMatrix($request->query('from'), $request->query('to')),
             'ingredients' => $analytics->getWmaIngredientForecast(7),
             'capacity' => $analytics->getCapacityBottlenecks(7),
+            'revenue' => $analytics->getRevenueAndProfitTrend(30),
             default => abort(422),
         };
 
@@ -38,7 +44,7 @@ class ReportController extends Controller
         return response()->streamDownload(function () use ($data, $type) {
             echo "\xEF\xBB\xBF";
             $output = fopen('php://output', 'w');
-            if ($type === 'menu') {
+            if (in_array($type, ['menu', 'profitability'], true)) {
                 fputcsv($output, ['Nama Menu', 'Kuadran', 'Qty', 'Revenue', 'HPP', 'Profit', 'Margin']);
                 foreach ($data as $row) {
                     fputcsv($output, array_map([$this, 'sanitizeCsvCell'], [
@@ -46,12 +52,20 @@ class ReportController extends Controller
                         $row['total_hpp'], $row['gross_profit'], $row['margin_pct'].'%',
                     ]));
                 }
-            } elseif ($type === 'ingredients') {
+            } elseif (in_array($type, ['ingredients', 'forecast'], true)) {
                 fputcsv($output, ['Kode', 'Bahan', 'Satuan', 'Forecast', 'Scheduled', 'Stok', 'Beli']);
                 foreach ($data as $row) {
                     fputcsv($output, array_map([$this, 'sanitizeCsvCell'], [
                         $row['code'], $row['name'], $row['unit'], $row['forecast_qty'],
                         $row['scheduled_qty'], $row['current_stock'], $row['recommended_buy'],
+                    ]));
+                }
+            } elseif ($type === 'revenue') {
+                fputcsv($output, ['Tanggal', 'Omzet', 'HPP', 'Laba Kotor', 'Jumlah Pesanan']);
+                foreach ($data['labels'] as $index => $date) {
+                    fputcsv($output, array_map([$this, 'sanitizeCsvCell'], [
+                        $date, $data['revenue'][$index], $data['hpp'][$index],
+                        $data['profit'][$index], $data['order_count'][$index],
                     ]));
                 }
             } else {

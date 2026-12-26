@@ -10,22 +10,23 @@ $statusColors = [
 $statusChartLabels = collect(array_keys($statusBreakdown))->map(fn ($status) => $statusLabels[$status] ?? $status)->values();
 $statusChartData = collect(array_values($statusBreakdown))->values();
 $statusChartColors = collect(array_keys($statusBreakdown))->map(fn ($status) => $statusColors[$status] ?? '#64748B')->values();
+$formatQuantity = fn ($value) => rtrim(rtrim(number_format((float) $value, 3, ',', '.'), '0'), ',');
 @endphp
 <div class="space-y-6">
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @if(auth()->user()->role === 'admin')
             <x-kpi-card label="Omzet Bulan Ini" :value="'Rp '.number_format((float)$kpi['revenue_month'],0,',','.')" subtext="Pendapatan pesanan aktif" color="amber"/>
-            <x-kpi-card label="Profit &amp; Margin" :value="'Rp '.number_format((float)$kpi['gross_profit'],0,',','.')" :subtext="$kpi['margin_pct'].'% margin kotor'" color="emerald"/>
+            <x-kpi-card label="Profit & Margin" :value="'Rp '.number_format((float)$kpi['gross_profit'],0,',','.')" :subtext="number_format((float)$kpi['margin_pct'],2,',','.').'% margin kotor'" color="emerald"/>
         @else
             <x-kpi-card label="Pesanan Aktif" :value="$kpi['active_orders']" subtext="Menunggu sampai siap" color="amber"/>
-            <x-kpi-card label="Porsi 7 Hari" :value="number_format($kpi['future_portions'])" subtext="Pesanan mendatang aktif" color="sky"/>
+            <x-kpi-card label="Porsi 7 Hari" :value="number_format($kpi['future_portions'],0,',','.')" subtext="Pesanan mendatang aktif" color="sky"/>
         @endif
         @if(auth()->user()->role === 'admin')
             <x-kpi-card label="Pesanan Aktif" :value="$kpi['active_orders']" subtext="Pending sampai ready" color="sky"/>
         @endif
         <x-kpi-card label="Bahan Kritis" :value="$kpi['critical_ingredients']" subtext="Stok minimum atau lebih rendah" color="red"/>
         @if(auth()->user()->role === 'operator')
-            <x-kpi-card label="Perlu Diproses" :value="$needsProcessing" subtext="Confirmed &amp; prepping" color="emerald"/>
+            <x-kpi-card label="Perlu Diproses" :value="$needsProcessing" subtext="Terkonfirmasi & diproses" color="emerald"/>
         @endif
     </div>
 
@@ -58,7 +59,7 @@ $statusChartColors = collect(array_keys($statusBreakdown))->map(fn ($status) => 
             <div class="flex items-center justify-between"><h2 class="font-bold">Bahan Kritis</h2><a href="{{ route('bom-planner') }}" class="text-sm font-semibold text-saffron">Daftar Belanja</a></div>
             <div class="mt-4 divide-y">
                 @forelse($criticalItems as $item)
-                    <div class="flex justify-between py-3 text-sm"><span>{{ $item->name }}</span><span class="tabular-nums text-red-700">{{ number_format((float)$item->stock_qty,3,',','.') }} / {{ number_format((float)$item->min_stock,3,',','.') }} {{ $item->unit }}</span></div>
+                    <div class="flex justify-between py-3 text-sm"><span>{{ $item->name }}</span><span class="tabular-nums text-red-700">{{ $formatQuantity($item->stock_qty) }} / {{ $formatQuantity($item->min_stock) }} {{ $item->unit }}</span></div>
                 @empty
                     <p class="text-sm text-slate-500">Tidak ada bahan di bawah stok minimum.</p>
                 @endforelse
@@ -74,7 +75,7 @@ $statusChartColors = collect(array_keys($statusBreakdown))->map(fn ($status) => 
                 <tbody class="divide-y">
                 @forelse($upcomingOrders as $order)
                     @php $portions = $order->items->sum('quantity'); @endphp
-                    <tr><td class="px-4 py-3 font-mono text-xs">{{ $order->order_code }}</td><td>{{ $order->customer->name }}</td><td class="tabular-nums">{{ $order->event_date->format('d/m/Y') }}</td><td class="text-right tabular-nums">{{ number_format($portions) }}</td><td><x-status-badge :status="$order->status"/></td><td class="pr-4 text-right"><a href="{{ route('orders.show',$order) }}" class="text-saffron">Detail</a></td></tr>
+                    <tr><td class="px-4 py-3 font-mono text-xs">{{ $order->order_code }}</td><td>{{ $order->customer->name }}</td><td class="tabular-nums">{{ $order->event_date->format('d/m/Y') }}</td><td class="text-right tabular-nums">{{ number_format($portions,0,',','.') }}</td><td><x-status-badge :status="$order->status"/></td><td class="pr-4 text-right"><a href="{{ route('orders.show',$order) }}" class="text-saffron">Detail</a></td></tr>
                 @empty
                     <tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Belum ada pesanan mendatang.</td></tr>
                 @endforelse
@@ -91,6 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const statusData = @json($statusChartData);
     const statusColors = @json($statusChartColors);
     const capacity = @json($capacityAlerts);
+    const numberFormat = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
     @if(auth()->user()->role === 'admin')
     new window.Chart(document.getElementById('primaryChart'), {
         type: 'line',
@@ -98,7 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
             { label: 'Omzet', data: @json($trend['revenue']), borderColor: '#D97706', backgroundColor: '#D97706', tension: 0.25 },
             { label: 'HPP', data: @json($trend['hpp']), borderColor: '#1E293B', backgroundColor: '#1E293B', tension: 0.25 }
         ]},
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { ticks: { callback: value => numberFormat.format(value) } } }, plugins: { legend: { position: 'bottom' } } }
     });
     @else
     new window.Chart(document.getElementById('primaryChart'), {
@@ -107,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
             { label: 'Porsi Terjadwal', data: capacity.map(x => x.total_portions), backgroundColor: '#D97706' },
             { label: 'Kapasitas', data: capacity.map(x => x.capacity), type: 'line', borderColor: '#1E293B', borderDash: [5,5], pointRadius: 0 }
         ]},
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { ticks: { callback: value => numberFormat.format(value) } } }, plugins: { legend: { position: 'bottom' } } }
     });
     @endif
     new window.Chart(document.getElementById('statusChart'), {

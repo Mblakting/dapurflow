@@ -39,6 +39,15 @@ class BomAndOrderTest extends TestCase
         $this->assertSame('15.000', $materials[0]['required_qty']);
     }
 
+    public function test_order_create_and_menu_item_alias_routes_are_available_by_role(): void
+    {
+        $this->actingAs($this->admin)->get('/orders/create')->assertOk();
+        $this->actingAs($this->admin)->get('/menu-items')->assertOk();
+        $this->actingAs($this->admin)->get('/menu-items/create')->assertOk();
+        $this->actingAs($this->operator)->get('/menu-items')->assertOk();
+        $this->actingAs($this->operator)->get('/menu-items/create')->assertForbidden();
+    }
+
     public function test_order_creation_ignores_client_price_injection_and_saves_snapshots(): void
     {
         $rice = Ingredient::create(['code' => 'BRS', 'name' => 'Beras', 'unit' => 'kg', 'stock_qty' => 100, 'min_stock' => 10, 'unit_cost' => 15000]);

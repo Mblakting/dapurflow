@@ -54,6 +54,11 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{menuItem}', [MenuItemController::class, 'destroy'])->middleware('role:admin')->name('destroy');
     });
 
+    Route::get('/menu-items', [MenuItemController::class, 'index'])->name('menu-items.index');
+    Route::get('/menu-items/create', [MenuItemController::class, 'create'])
+        ->middleware('role:admin')
+        ->name('menu-items.create');
+
     Route::prefix('customers')->name('customers.')->group(function () {
         Route::get('/', [CustomerController::class, 'index'])->name('index');
         Route::get('/create', [CustomerController::class, 'create'])->name('create');

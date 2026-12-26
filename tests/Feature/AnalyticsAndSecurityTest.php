@@ -116,6 +116,9 @@ class AnalyticsAndSecurityTest extends TestCase
         $ingredient = Ingredient::create(['code' => '=CMD', 'name' => "=CMD|' /C calc'!A0", 'unit' => 'kg', 'stock_qty' => 1, 'min_stock' => 2, 'unit_cost' => 10000]);
         $menu = MenuItem::create(['code' => 'MENU-HACK', 'name' => '+1+1', 'category' => 'nasi_kotak', 'selling_price' => 25000, 'min_order_qty' => 1, 'prep_lead_hours' => 24, 'is_active' => true]);
         $this->actingAs($this->admin)->get('/reports/export-csv?type=menu')->assertOk();
+        $this->actingAs($this->admin)->get('/reports/export-csv?type=profitability')->assertOk();
+        $this->actingAs($this->admin)->get('/reports/export-csv?type=forecast')->assertOk();
+        $this->actingAs($this->admin)->get('/reports/export-csv?type=revenue')->assertOk();
         $this->actingAs($this->admin)->get('/reports/export-csv?type=unknown')->assertStatus(422);
     }
 

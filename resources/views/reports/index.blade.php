@@ -1,6 +1,7 @@
 @extends('layouts.app')
-@section('title', 'Analitik &amp; SQL')
+@section('title', 'Analitik & SQL')
 @section('content')
+@php($formatQuantity = fn ($value) => rtrim(rtrim(number_format((float) $value, 3, ',', '.'), '0'), ','))
 <div class="space-y-6">
     <div class="flex flex-wrap items-end justify-between gap-3 print:hidden">
         <form method="GET" action="{{ route('reports.index') }}" class="flex flex-wrap gap-2">
@@ -20,10 +21,10 @@
         <canvas id="profitMatrix" class="mt-5 h-80 w-full"></canvas>
         <div class="mt-5 overflow-x-auto">
             <table class="w-full text-sm">
-                <thead class="bg-slate-50 text-slate-500"><tr><th class="px-3 py-3 text-left">Menu</th><th>Kuadran</th><th class="text-right">Qty</th><th class="text-right">Revenue</th><th class="text-right">HPP</th><th class="text-right">Profit</th><th class="text-right">Margin</th></tr></thead>
+                <thead class="bg-slate-50 text-slate-500"><tr><th class="px-3 py-3 text-left">Menu</th><th>Kuadran</th><th class="text-right">Porsi</th><th class="text-right">Omzet</th><th class="text-right">HPP</th><th class="text-right">Laba Kotor</th><th class="text-right">Margin</th></tr></thead>
                 <tbody class="divide-y">
                 @forelse($matrix as $row)
-                    <tr><td class="px-3 py-3">{{ $row['name'] }}</td><td class="text-center">{{ $row['quadrant'] }}</td><td class="text-right tabular-nums">{{ number_format($row['total_qty']) }}</td><td class="text-right tabular-nums">Rp {{ number_format((float)$row['total_revenue'],0,',','.') }}</td><td class="text-right tabular-nums">Rp {{ number_format((float)$row['total_hpp'],0,',','.') }}</td><td class="text-right tabular-nums">Rp {{ number_format((float)$row['gross_profit'],0,',','.') }}</td><td class="text-right tabular-nums">{{ $row['margin_pct'] }}%</td></tr>
+                    <tr><td class="px-3 py-3">{{ $row['name'] }}</td><td class="text-center">{{ $row['quadrant'] }}</td><td class="text-right tabular-nums">{{ number_format($row['total_qty'],0,',','.') }}</td><td class="text-right tabular-nums">Rp {{ number_format((float)$row['total_revenue'],0,',','.') }}</td><td class="text-right tabular-nums">Rp {{ number_format((float)$row['total_hpp'],0,',','.') }}</td><td class="text-right tabular-nums">Rp {{ number_format((float)$row['gross_profit'],0,',','.') }}</td><td class="text-right tabular-nums">{{ number_format((float)$row['margin_pct'],2,',','.') }}%</td></tr>
                 @empty
                     <tr><td colspan="7" class="px-3 py-8 text-center text-slate-500">Belum ada data profitabilitas pada rentang ini.</td></tr>
                 @endforelse
@@ -40,7 +41,7 @@
                 <thead class="bg-slate-50 text-slate-500"><tr><th class="px-3 py-3 text-left">Bahan</th><th class="text-right">Forecast</th><th class="text-right">Terjadwal</th><th class="text-right">Stok</th><th class="text-right">Kebutuhan</th><th class="text-right">Belanja</th></tr></thead>
                 <tbody class="divide-y">
                 @forelse($forecast as $row)
-                    <tr><td class="px-3 py-3">{{ $row['name'] }}</td><td class="text-right tabular-nums">{{ $row['forecast_qty'] }} {{ $row['unit'] }}</td><td class="text-right tabular-nums">{{ $row['scheduled_qty'] }} {{ $row['unit'] }}</td><td class="text-right tabular-nums">{{ $row['current_stock'] }} {{ $row['unit'] }}</td><td class="text-right tabular-nums">{{ $row['projected_need'] }} {{ $row['unit'] }}</td><td class="text-right tabular-nums font-semibold">Rp {{ number_format((float)$row['estimated_cost'],0,',','.') }}</td></tr>
+                    <tr><td class="px-3 py-3">{{ $row['name'] }}</td><td class="text-right tabular-nums">{{ $formatQuantity($row['forecast_qty']) }} {{ $row['unit'] }}</td><td class="text-right tabular-nums">{{ $formatQuantity($row['scheduled_qty']) }} {{ $row['unit'] }}</td><td class="text-right tabular-nums">{{ $formatQuantity($row['current_stock']) }} {{ $row['unit'] }}</td><td class="text-right tabular-nums">{{ $formatQuantity($row['projected_need']) }} {{ $row['unit'] }}</td><td class="text-right tabular-nums font-semibold">Rp {{ number_format((float)$row['estimated_cost'],0,',','.') }}</td></tr>
                 @empty
                     <tr><td colspan="6" class="px-3 py-8 text-center text-slate-500">Belum ada riwayat yang cukup untuk forecast.</td></tr>
                 @endforelse
@@ -58,16 +59,17 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const matrix = @json($matrix);
+    const numberFormat = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
     new window.Chart(document.getElementById('profitMatrix'), {
         type: 'bar',
         data: {
             labels: matrix.map(row => row.name),
             datasets: [
-                { label: 'Revenue', data: matrix.map(row => Number(row.total_revenue)), backgroundColor: '#D97706' },
+                { label: 'Omzet', data: matrix.map(row => Number(row.total_revenue)), backgroundColor: '#D97706' },
                 { label: 'HPP', data: matrix.map(row => Number(row.total_hpp)), backgroundColor: '#1E293B' }
             ]
         },
-        options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom'}}, scales:{y:{beginAtZero:true}} }
+        options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom'}}, scales:{y:{beginAtZero:true,ticks:{callback:value=>numberFormat.format(value)}}} }
     });
 });
 </script>
