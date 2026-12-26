@@ -15,13 +15,14 @@
             <a href="{{ route('dashboard') }}" class="block rounded-lg px-3 py-2.5 {{ request()->routeIs('dashboard') ? 'bg-saffron text-white' : 'hover:bg-slate-700' }}">Dashboard</a>
             <a href="{{ route('orders.index') }}" class="block rounded-lg px-3 py-2.5 {{ request()->routeIs('orders.*') ? 'bg-saffron text-white' : 'hover:bg-slate-700' }}">Pesanan</a>
             <a href="{{ route('orders.create') }}" class="block rounded-lg px-3 py-2.5 {{ request()->routeIs('orders.create') ? 'bg-saffron text-white' : 'hover:bg-slate-700' }}">Kalkulator BOM &amp; Pesanan</a>
+            <a href="{{ route('bom-planner') }}" class="block rounded-lg px-3 py-2.5 {{ request()->routeIs('bom-planner') ? 'bg-saffron text-white' : 'hover:bg-slate-700' }}">BOM Planner</a>
             <a href="{{ route('ingredients.index') }}" class="block rounded-lg px-3 py-2.5 {{ request()->routeIs('ingredients.*') ? 'bg-saffron text-white' : 'hover:bg-slate-700' }}">Bahan Baku</a>
             <a href="{{ route('customers.index') }}" class="block rounded-lg px-3 py-2.5 {{ request()->routeIs('customers.*') ? 'bg-saffron text-white' : 'hover:bg-slate-700' }}">Pelanggan</a>
             @if(auth()->user()->role === 'admin')
                 <div class="my-3 border-t border-slate-700"></div>
                 <a href="{{ route('menus.index') }}" class="block rounded-lg px-3 py-2.5 {{ request()->routeIs('menus.*') ? 'bg-saffron text-white' : 'hover:bg-slate-700' }}">Menu &amp; Resep</a>
                 <span class="block rounded-lg px-3 py-2.5 text-slate-400">Analitik & SQL <span class="float-right rounded bg-slate-700 px-1.5 text-[10px]">Segera</span></span>
-                <a href="{{ route('admin.audit-check') }}" class="block rounded-lg px-3 py-2.5 {{ request()->routeIs('admin.audit-check') ? 'bg-saffron text-white' : 'hover:bg-slate-700' }}">Audit Log</a>
+                <a href="{{ route('audit-logs') }}" class="block rounded-lg px-3 py-2.5 {{ request()->routeIs('audit-logs') ? 'bg-saffron text-white' : 'hover:bg-slate-700' }}">Audit Log</a>
             @endif
         </nav>
     </aside>

@@ -50,4 +50,33 @@ class Order extends Model
     {
         return $this->hasMany(StockMovement::class);
     }
+
+    public function paidAmount(): string
+    {
+        $sum = $this->payments()->sum('amount');
+
+        return number_format((float) $sum, 2, '.', '');
+    }
+
+    public function remainingAmount(): string
+    {
+        $remaining = bcsub((string) $this->total_amount, $this->paidAmount(), 2);
+
+        return (float) $remaining < 0 ? '0.00' : $remaining;
+    }
+
+    public function paymentStatus(): string
+    {
+        $paid = bccomp($this->paidAmount(), '0.00', 2);
+        $remaining = bccomp($this->remainingAmount(), '0.00', 2);
+
+        if ($paid === 0) {
+            return 'unpaid';
+        }
+        if ($remaining === 0) {
+            return 'paid';
+        }
+
+        return 'partial';
+    }
 }

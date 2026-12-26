@@ -1,11 +1,14 @@
 <?php
 
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BomPlannerController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IngredientController;
 use App\Http\Controllers\MenuItemController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PublicTrackingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => auth()->check()
@@ -16,6 +19,11 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 });
+
+Route::get('/track/{token}', [PublicTrackingController::class, 'show'])
+    ->where('token', '[A-Za-z0-9]{40}')
+    ->middleware('throttle:30,1')
+    ->name('tracking.public');
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -60,6 +68,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/create', [OrderController::class, 'create'])->name('create');
         Route::post('/', [OrderController::class, 'store'])->name('store');
         Route::post('/preview-bom', [OrderController::class, 'previewBom'])->name('preview-bom');
+        Route::post('/{order}/transition', [OrderController::class, 'transitionStatus'])->name('transition');
+        Route::post('/{order}/payments', [OrderController::class, 'recordPayment'])->name('payments.store');
+        Route::get('/{order}/invoice', [OrderController::class, 'invoice'])->name('invoice');
+        Route::get('/{order}/label', [OrderController::class, 'label'])->name('label');
         Route::get('/{order}', [OrderController::class, 'show'])->name('show');
     });
+
+    Route::get('/bom-planner', [BomPlannerController::class, 'index'])->name('bom-planner');
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])->middleware('role:admin')->name('audit-logs');
 });
