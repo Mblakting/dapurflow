@@ -18,7 +18,9 @@
 
     <section class="rounded-xl border border-slate-200 bg-white p-5">
         <h2 class="font-bold">Matrix Profitabilitas Menu</h2>
-        <canvas id="profitMatrix" class="mt-5 h-80 w-full"></canvas>
+        <div class="relative mt-5 h-80">
+            <canvas id="profitMatrix" class="h-full w-full"></canvas>
+        </div>
         <div class="mt-5 overflow-x-auto">
             <table class="w-full text-sm">
                 <thead class="bg-slate-50 text-slate-500"><tr><th class="px-3 py-3 text-left">Menu</th><th>Kuadran</th><th class="text-right">Porsi</th><th class="text-right">Omzet</th><th class="text-right">HPP</th><th class="text-right">Laba Kotor</th><th class="text-right">Margin</th></tr></thead>

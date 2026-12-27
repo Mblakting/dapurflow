@@ -126,4 +126,19 @@ class BomAndOrderTest extends TestCase
         $this->assertEquals(150, $response->json('capacity.projected_portions'));
         $this->assertGreaterThan(0, (float) $response->json('materials.0.deficit_qty'));
     }
+
+    public function test_bom_preview_rounds_gross_margin_consistently(): void
+    {
+        $ingredient = Ingredient::create(['code' => 'AYM', 'name' => 'Ayam', 'unit' => 'kg', 'stock_qty' => 1000, 'min_stock' => 10, 'unit_cost' => 12517]);
+        $menu = MenuItem::create(['code' => 'NAS', 'name' => 'Nasi Kotak', 'category' => 'nasi_kotak', 'selling_price' => 28000, 'min_order_qty' => 1, 'prep_lead_hours' => 24, 'is_active' => true]);
+        RecipeIngredient::create(['menu_item_id' => $menu->id, 'ingredient_id' => $ingredient->id, 'qty_per_portion' => 1]);
+
+        $response = $this->actingAs($this->admin)->postJson('/orders/preview-bom', [
+            'event_date' => now()->addDay()->toDateString(),
+            'items' => [['menu_item_id' => $menu->id, 'quantity' => 150]],
+        ]);
+
+        $response->assertOk()->assertJsonPath('margin_pct', '55.30');
+        $this->assertSame('2322450.00', bcsub('4200000.00', '1877550.00', 2));
+    }
 }

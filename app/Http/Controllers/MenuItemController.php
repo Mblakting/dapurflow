@@ -8,6 +8,7 @@ use App\Models\AuditLog;
 use App\Models\Ingredient;
 use App\Models\MenuItem;
 use App\Services\BomCalculatorService;
+use App\Support\DecimalMath;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +31,7 @@ class MenuItemController extends Controller
         $menuItem->load('recipeIngredients.ingredient');
         $hpp = $this->bomCalculator->calculateMenuHpp($menuItem);
         $margin = bcsub((string) $menuItem->selling_price, $hpp, 2);
-        $marginPct = (float) $menuItem->selling_price > 0 ? bcmul(bcdiv($margin, (string) $menuItem->selling_price, 6), '100', 2) : '0.00';
+        $marginPct = DecimalMath::percentage($margin, (string) $menuItem->selling_price);
 
         return view('menus.show', compact('menuItem', 'hpp', 'margin', 'marginPct'));
     }

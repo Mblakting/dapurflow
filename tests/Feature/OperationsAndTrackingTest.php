@@ -183,9 +183,16 @@ class OperationsAndTrackingTest extends TestCase
     {
         $order = $this->makeOrder();
         $this->addMenuItem($order, Ingredient::create(['code' => 'BRS', 'name' => 'Beras', 'unit' => 'kg', 'stock_qty' => 100, 'min_stock' => 10, 'unit_cost' => 15000]), 0.1, 10);
-        $html = $this->actingAs($this->admin)->get('/orders/'.$order->id)->getContent();
-        $this->assertStringContainsString('data:image/svg+xml;base64,', $html);
-        $this->assertStringNotContainsString('{!!', $html);
+        $showHtml = $this->actingAs($this->admin)->get('/orders/'.$order->id)->getContent();
+        $labelHtml = $this->actingAs($this->admin)->get('/orders/'.$order->id.'/label')->getContent();
+        foreach ([$showHtml, $labelHtml] as $html) {
+            $this->assertSame(1, preg_match('/<img src="(data:image\/svg\+xml;base64,[^"]+)"/', $html, $matches));
+            $svg = base64_decode(substr($matches[1], strlen('data:image/svg+xml;base64,')), true);
+            $this->assertNotFalse($svg);
+            $this->assertStringContainsString('<svg', $svg);
+            $this->assertStringNotContainsString('data:image/svg+xml;base64,', $svg);
+            $this->assertStringNotContainsString('{!!', $html);
+        }
         $this->actingAs($this->operator)->get('/audit-logs')->assertForbidden();
         $this->actingAs($this->admin)->get('/audit-logs')->assertOk();
     }

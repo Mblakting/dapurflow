@@ -33,11 +33,15 @@ $formatQuantity = fn ($value) => rtrim(rtrim(number_format((float) $value, 3, ',
     <div class="grid gap-6 lg:grid-cols-5">
         <section class="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-3">
             <h2 class="font-bold text-slate-800">{{ auth()->user()->role === 'admin' ? 'Omzet vs HPP — 14 Hari' : 'Porsi Terjadwal vs Kapasitas — 7 Hari' }}</h2>
-            <canvas id="primaryChart" class="mt-5 h-72 w-full"></canvas>
+            <div class="relative mt-5 h-72">
+                <canvas id="primaryChart" class="h-full w-full"></canvas>
+            </div>
         </section>
         <section class="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-2">
             <h2 class="font-bold text-slate-800">Komposisi Status Pesanan</h2>
-            <canvas id="statusChart" class="mx-auto mt-5 h-72 w-full"></canvas>
+            <div class="relative mt-5 h-72">
+                <canvas id="statusChart" class="h-full w-full"></canvas>
+            </div>
         </section>
     </div>
 

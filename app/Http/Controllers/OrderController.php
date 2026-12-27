@@ -13,6 +13,7 @@ use App\Models\MenuItem;
 use App\Models\Order;
 use App\Services\BomCalculatorService;
 use App\Services\OrderService;
+use App\Support\DecimalMath;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 use Illuminate\Http\Request;
@@ -77,7 +78,7 @@ class OrderController extends Controller
             'svgAddXmlHeader' => false,
             'svgUseFillAttributes' => true,
         ])))->render($trackingUrl);
-        $qrDataUri = 'data:image/svg+xml;base64,'.base64_encode($svg);
+        $qrDataUri = $svg;
         $stockDeficits = session('stock_deficits', []);
 
         return view('orders.show', compact('order', 'materials', 'qrDataUri', 'trackingUrl', 'stockDeficits'));
@@ -98,7 +99,7 @@ class OrderController extends Controller
 
         return view('orders.label', [
             'order' => $order,
-            'qrDataUri' => 'data:image/svg+xml;base64,'.base64_encode($svg),
+            'qrDataUri' => $svg,
         ]);
     }
 
@@ -130,7 +131,7 @@ class OrderController extends Controller
         if ($request->user()->role === 'admin') {
             $payload['total_amount'] = number_format((float) $totalAmount, 2, '.', '');
             $payload['total_hpp'] = number_format((float) $totalHpp, 2, '.', '');
-            $payload['margin_pct'] = $totalAmount === '0.00' ? '0.00' : bcmul(bcdiv(bcsub($totalAmount, $totalHpp, 6), $totalAmount, 6), '100', 2);
+            $payload['margin_pct'] = DecimalMath::percentage(bcsub($totalAmount, $totalHpp, 2), $totalAmount);
         }
 
         return response()->json($payload);
