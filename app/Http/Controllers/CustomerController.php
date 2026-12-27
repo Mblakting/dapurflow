@@ -60,6 +60,6 @@ class CustomerController extends Controller
         }
         $customer->delete();
 
-        return back()->with('success','Pelanggan berhasil dihapus.');
+        return back()->with('success', 'Pelanggan berhasil dihapus.');
     }
 }

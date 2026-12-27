@@ -124,7 +124,7 @@ class DatabaseSeeder extends Seeder
             $menu = $menus->values()[$i % $menus->count()];
             $customer = $customers[$i % $customers->count()];
 
-            $unitHpp = $menu->recipeIngredients->sum(function (RecipeIngredient $recipe) use ($ingredients) {
+            $unitHpp = $menu->recipeIngredients->sum(function (RecipeIngredient $recipe) {
                 return (float) $recipe->qty_per_portion * (float) $recipe->ingredient->unit_cost;
             });
             $unitPrice = (float) $menu->selling_price;
@@ -132,7 +132,7 @@ class DatabaseSeeder extends Seeder
             $totalHpp = $unitHpp * $quantity;
 
             $order = Order::create([
-                'order_code' => 'DF-' . $eventDate->format('Ym') . '-' . str_pad((string) ($i + 1), 4, '0', STR_PAD_LEFT),
+                'order_code' => 'DF-'.$eventDate->format('Ym').'-'.str_pad((string) ($i + 1), 4, '0', STR_PAD_LEFT),
                 'tracking_token' => Str::random(40),
                 'customer_id' => $customer->id,
                 'user_id' => ($i % 4 === 0) ? $admin->id : $operator->id,

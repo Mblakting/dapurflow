@@ -101,6 +101,6 @@ class IngredientController extends Controller
             AuditLog::create(['user_id' => $request->user()->id, 'action' => 'ingredient.stock_adjusted', 'entity_type' => 'ingredient', 'entity_id' => $locked->id, 'meta' => ['direction' => $direction, 'quantity' => $quantity], 'ip_address' => $request->ip(), 'created_at' => now()]);
         });
 
-        return back()->with('success','Stok bahan berhasil disesuaikan.');
+        return back()->with('success', 'Stok bahan berhasil disesuaikan.');
     }
 }

@@ -103,7 +103,7 @@ class MenuItemController extends Controller
         } catch (QueryException) {
             $menuItem->update(['is_active' => false]);
 
-            return back()->with('warning','Menu tidak dapat dihapus permanen dan telah dinonaktifkan.');
+            return back()->with('warning', 'Menu tidak dapat dihapus permanen dan telah dinonaktifkan.');
         }
     }
 }
