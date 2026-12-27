@@ -27,6 +27,31 @@ class AuthAndRbacTest extends TestCase
         $this->get('/dashboard')->assertRedirect('/login');
     }
 
+    public function test_sample_account_autofill_is_hidden_outside_local_environment(): void
+    {
+        config(['dapurflow.demo_mode' => true]);
+
+        $this->app['env'] = 'production';
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertDontSee('Akun Contoh Lokal')
+            ->assertDontSee('Isi akun Admin');
+    }
+
+    public function test_sample_account_autofill_is_visible_in_local_environment(): void
+    {
+        config(['dapurflow.demo_mode' => true]);
+
+        $this->app['env'] = 'local';
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('Akun Contoh Lokal')
+            ->assertSee('Isi akun Admin')
+            ->assertSee('Isi akun Operator');
+    }
+
     public function test_admin_login_regenerates_session_logs_audit_and_redirects(): void
     {
         $user = User::create([

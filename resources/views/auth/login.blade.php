@@ -47,7 +47,7 @@
                     <label class="flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" name="remember" value="1" class="rounded border-slate-300 text-saffron"> Ingat sesi saya</label>
                     <button class="w-full rounded-lg bg-saffron px-4 py-3 font-semibold text-white hover:bg-amber-700">Masuk</button>
                 </form>
-                @if(config('dapurflow.demo_mode') && app()->isLocal())
+                @if(app()->environment('local') && config('dapurflow.demo_mode'))
                     <div class="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
                         <p class="font-bold text-amber-900">Akun Contoh Lokal</p>
                         <div class="mt-3 grid gap-2">

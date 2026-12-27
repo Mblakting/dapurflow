@@ -29,5 +29,5 @@ return [
         'delivered' => 'bg-emerald-100 text-emerald-800',
         'cancelled' => 'bg-red-100 text-red-800',
     ],
-    'demo_mode' => env('DAPURFLOW_DEMO_MODE', true),
+    'demo_mode' => env('DAPURFLOW_DEMO_MODE', false),
 ];
