@@ -48,9 +48,18 @@ flowchart LR
 ## Instalasi Lokal Windows
 
 ```powershell
-git clone <URL_REPOSITORY> dapurflow
+git clone https://github.com/Mblakting/dapurflow.git dapurflow
 cd dapurflow
 composer install
+```
+
+Jika PHP XAMPP belum memiliki `curl` atau Composer melaporkan platform requirement `ext-curl`, aktifkan `extension=php_curl.dll` di `php.ini` atau gunakan fallback sementara:
+
+```powershell
+composer install --ignore-platform-req=ext-curl
+```
+
+```powershell
 npm install
 Copy-Item .env.example .env
 php artisan key:generate
