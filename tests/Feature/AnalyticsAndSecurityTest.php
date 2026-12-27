@@ -71,6 +71,36 @@ class AnalyticsAndSecurityTest extends TestCase
         $this->actingAs($this->operator)->get('/dashboard')->assertOk()->assertDontSee('Omzet Bulan Ini')->assertDontSee('Profit &amp; Margin')->assertDontSee('total_hpp');
     }
 
+    public function test_gross_margin_is_rounded_to_two_decimal_places(): void
+    {
+        $this->createOrder('delivered', 1, 1000, 275.24);
+
+        $this->assertSame('72.48', app(AnalyticsService::class)->getKpiSummary()['margin_pct']);
+    }
+
+    public function test_dashboard_lists_active_scheduled_orders_with_nearest_dates_first(): void
+    {
+        $olderPastOrder = $this->createOrder('pending');
+        $olderPastOrder->update(['event_date' => now()->subDays(5)->toDateString()]);
+        $nearestPastOrder = $this->createOrder('confirmed');
+        $nearestPastOrder->update(['event_date' => now()->subDay()->toDateString()]);
+        $futureOrder = $this->createOrder('prepping');
+        $futureOrder->update(['event_date' => now()->addDay()->toDateString()]);
+        $deliveredOrder = $this->createOrder('delivered');
+
+        $response = $this->actingAs($this->admin)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('7 Pesanan Aktif Terjadwal')
+            ->assertSee($futureOrder->order_code)
+            ->assertSee($nearestPastOrder->order_code)
+            ->assertSee($olderPastOrder->order_code)
+            ->assertDontSee($deliveredOrder->order_code);
+
+        $content = $response->getContent();
+        $this->assertLessThan(strpos($content, $nearestPastOrder->order_code), strpos($content, $futureOrder->order_code));
+        $this->assertLessThan(strpos($content, $olderPastOrder->order_code), strpos($content, $nearestPastOrder->order_code));
+    }
+
     public function test_reports_are_admin_only(): void
     {
         $this->actingAs($this->operator)->get('/reports')->assertForbidden();

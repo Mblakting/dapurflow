@@ -14,6 +14,7 @@ class DashboardController extends Controller
     public function index(Request $request, AnalyticsService $analytics)
     {
         $activeStatuses = ['pending', 'confirmed', 'prepping', 'quality_check', 'ready'];
+        $today = now()->toDateString();
         $data = [
             'activeOrders' => Order::whereIn('status', $activeStatuses)->count(),
             'criticalIngredients' => Ingredient::whereColumn('stock_qty', '<', 'min_stock')->count(),
@@ -24,10 +25,11 @@ class DashboardController extends Controller
                 ->where('orders.status', '!=', 'cancelled')
                 ->sum('order_items.quantity'),
             'customerCount' => Customer::count(),
-            'upcomingOrders' => Order::with(['customer', 'items.menuItem'])->withSum('payments', 'amount')
+            'activeScheduledOrders' => Order::with(['customer', 'items.menuItem'])->withSum('payments', 'amount')
                 ->whereIn('status', $activeStatuses)
-                ->where('event_date', '>=', now()->toDateString())
-                ->orderBy('event_date')
+                ->orderByRaw('CASE WHEN event_date >= ? THEN 0 ELSE 1 END', [$today])
+                ->orderByRaw('CASE WHEN event_date >= ? THEN event_date END ASC', [$today])
+                ->orderByRaw('CASE WHEN event_date < ? THEN event_date END DESC', [$today])
                 ->orderBy('event_time')
                 ->limit(7)
                 ->get(),

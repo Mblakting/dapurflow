@@ -25,7 +25,7 @@ class AnalyticsService
         $revenue = number_format((float) $month->revenue, 2, '.', '');
         $hpp = number_format((float) $month->hpp, 2, '.', '');
         $profit = bcsub($revenue, $hpp, 2);
-        $margin = (float) $revenue > 0 ? bcmul(bcdiv($profit, $revenue, 6), '100', 2) : '0.00';
+        $margin = $this->calculateMargin($profit, $revenue);
 
         $active = DB::selectOne(
             'SELECT COUNT(*) value FROM orders WHERE status IN (?, ?, ?, ?, ?)',
@@ -166,7 +166,7 @@ class AnalyticsService
             $revenue = number_format((float) $row->total_revenue, 2, '.', '');
             $hpp = number_format((float) $row->total_hpp, 2, '.', '');
             $profit = bcsub($revenue, $hpp, 2);
-            $margin = (float) $revenue > 0 ? bcmul(bcdiv($profit, $revenue, 6), '100', 2) : '0.00';
+            $margin = $this->calculateMargin($profit, $revenue);
             $margins[] = (float) $margin;
             $data[] = [
                 'menu_item_id' => (int) $row->id,
@@ -187,6 +187,18 @@ class AnalyticsService
         }
 
         return $data;
+    }
+
+    private function calculateMargin(string $profit, string $revenue): string
+    {
+        if (bccomp($revenue, '0', 2) <= 0) {
+            return '0.00';
+        }
+
+        $percentage = bcmul(bcdiv($profit, $revenue, 10), '100', 10);
+        $adjustment = bccomp($percentage, '0', 10) < 0 ? '-0.005' : '0.005';
+
+        return bcadd($percentage, $adjustment, 2);
     }
 
     public function getWmaIngredientForecast(int $horizonDays = 7): array

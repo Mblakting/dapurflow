@@ -68,16 +68,16 @@ $formatQuantity = fn ($value) => rtrim(rtrim(number_format((float) $value, 3, ',
     </div>
 
     <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div class="border-b border-slate-200 px-5 py-4"><h2 class="font-bold">7 Pesanan Mendatang</h2></div>
+        <div class="border-b border-slate-200 px-5 py-4"><h2 class="font-bold">7 Pesanan Aktif Terjadwal</h2></div>
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="px-4 py-3">Kode</th><th>Pelanggan</th><th>Tanggal</th><th class="text-right">Porsi</th><th>Status</th><th></th></tr></thead>
                 <tbody class="divide-y">
-                @forelse($upcomingOrders as $order)
+                @forelse($activeScheduledOrders as $order)
                     @php $portions = $order->items->sum('quantity'); @endphp
                     <tr><td class="px-4 py-3 font-mono text-xs">{{ $order->order_code }}</td><td>{{ $order->customer->name }}</td><td class="tabular-nums">{{ $order->event_date->format('d/m/Y') }}</td><td class="text-right tabular-nums">{{ number_format($portions,0,',','.') }}</td><td><x-status-badge :status="$order->status"/></td><td class="pr-4 text-right"><a href="{{ route('orders.show',$order) }}" class="text-saffron">Detail</a></td></tr>
                 @empty
-                    <tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Belum ada pesanan mendatang.</td></tr>
+                    <tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Belum ada pesanan aktif.</td></tr>
                 @endforelse
                 </tbody>
             </table>
