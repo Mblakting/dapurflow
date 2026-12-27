@@ -90,6 +90,8 @@ Buka `http://127.0.0.1:8000`.
 
 Ubah kredensial ini sebelum deploy ke lingkungan bersama. Jangan menggunakan akun contoh pada layanan publik yang memuat data nyata.
 
+Tombol isi otomatis akun contoh hanya ditampilkan saat `APP_ENV=local` dan `DAPURFLOW_DEMO_MODE=true`. Pada konfigurasi aplikasi, nilai default flag tersebut adalah `false`; pertahankan `DAPURFLOW_DEMO_MODE=false` di production.
+
 ## Analitik dan Database
 
 - Query evaluasi MySQL/MariaDB: `database/sql/analytics_queries.sql`
