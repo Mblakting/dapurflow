@@ -1,7 +1,7 @@
 {
-    "name": "laravel/laravel",
+    "name": "dapurflow/catering-operations",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "DapurFlow smart catering operations and material cost management platform.",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {

@@ -1,4 +1,5 @@
 {
+    "name": "dapurflow",
     "private": true,
     "type": "module",
     "scripts": {

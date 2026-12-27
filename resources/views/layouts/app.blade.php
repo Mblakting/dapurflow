@@ -2,7 +2,8 @@
 <html lang="id">
 <head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'DapurFlow')</title>
+    <meta name="description" content="DapurFlow — platform operasional, BOM, produksi, pembayaran, dan analitik katering.">
+    <title>@yield('title', 'DapurFlow — Smart Catering Operations')</title>
     @vite(['resources/css/app.css','resources/js/app.js'])
 </head>
 <body class="bg-slate-50 text-slate-900" x-data="{ sidebarOpen:false }">
@@ -31,7 +32,7 @@
             <div class="flex items-center gap-3">
                 <button @click="sidebarOpen=true" class="lg:hidden">☰</button>
                 <h1 class="font-bold text-slate-800">@yield('title', 'Dashboard')</h1>
-                @if(config('dapurflow.demo_mode'))<span class="hidden rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800 sm:inline">Mode Demo — Data Simulasi</span>@endif
+                @if(config('dapurflow.demo_mode'))<span class="hidden rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800 sm:inline">Lingkungan Contoh — Data Simulasi</span>@endif
             </div>
             <div class="flex items-center gap-3">
                 <div class="hidden text-right sm:block"><p class="text-sm font-semibold">{{ auth()->user()->name }}</p><p class="text-xs capitalize text-slate-500">{{ auth()->user()->role }}</p></div>

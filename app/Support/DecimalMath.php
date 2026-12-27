@@ -4,6 +4,7 @@ namespace App\Support;
 
 class DecimalMath
 {
+    // Kombinasikan pembagian presisi dan penambahan setengah-satuan agar pembulatan dua desimal konsisten.
     public static function percentage(string $numerator, string $denominator): string
     {
         if (bccomp($denominator, '0', 12) <= 0) {

@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Masuk ke DapurFlow untuk mengelola pesanan, BOM, stok, produksi, dan analitik katering.">
     <title>Masuk — DapurFlow</title>
     @vite(['resources/css/app.css','resources/js/app.js'])
 </head>
@@ -48,7 +49,7 @@
                 </form>
                 @if(config('dapurflow.demo_mode') && app()->isLocal())
                     <div class="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
-                        <p class="font-bold text-amber-900">Hanya untuk Mode Demo Lokal</p>
+                        <p class="font-bold text-amber-900">Akun Contoh Lokal</p>
                         <div class="mt-3 grid gap-2">
                             <button type="button" @click="email='admin@dapurflow.local'; password='AdminDemo123!'" class="rounded border border-amber-300 bg-white px-3 py-2 text-left">Isi akun Admin</button>
                             <button type="button" @click="email='operator@dapurflow.local'; password='OperatorDemo123!'" class="rounded border border-amber-300 bg-white px-3 py-2 text-left">Isi akun Operator</button>

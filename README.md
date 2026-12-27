@@ -1,19 +1,18 @@
-# DapurFlow - Smart Catering, BOM & Production Intelligence
+# DapurFlow
 
-**TRASCOM 2027 Web/Mobile Apps** | Sub-tema Kehidupan Sehari-hari & Keuangan
+DapurFlow adalah platform operasional katering untuk mengelola pesanan, kalkulasi BOM, stok bahan, produksi, pembayaran, pelacakan pelanggan, dan analitik margin dalam satu alur kerja.
 
-> **Mode Demo - Data Simulasi.** Seluruh akun, pelanggan, pesanan, dan transaksi adalah data demonstrasi UMKM katering fiktif, bukan data usaha nyata.
+> Data seeder dan akun contoh bersifat simulasi untuk evaluasi lokal. Data pelanggan, pesanan, dan transaksi tidak berasal dari usaha nyata.
 
-## Fitur Unggulan
+## Fitur Utama
 
-- BOM explosion lintas menu dan perhitungan HPP presisi dengan `bcmath`.
-- State machine produksi atomik dengan `lockForUpdate()`, guard `stock_deducted_at`, dan refund stok dari riwayat gerak stok.
-- Pembayaran DP/pelunasan, invoice dan label dapur print-friendly.
-- QR tracking 40 karakter melalui SVG Base64 Data URI tanpa `{!! !!}`.
-- Weighted Moving Average empat minggu untuk prakiraan kebutuhan bahan.
-- Matrix profitabilitas menu: Bintang, Andalan Volume, Margin Tinggi, dan Evaluasi.
+- Kalkulasi kebutuhan bahan lintas resep dan deteksi defisit stok secara real-time.
+- State machine produksi dengan penguncian database atomik, penandaan stok terpotong, dan pengembalian stok terkontrol.
+- Pembayaran DP/pelunasan, invoice, dan label dapur siap cetak.
+- QR tracking token publik dengan masking privasi nomor telepon.
+- Analitik margin, kapasitas harian, profitabilitas menu, dan Weighted Moving Average untuk kebutuhan tujuh hari.
 
-## Arsitektur
+## Arsitektur Teknis
 
 ```mermaid
 flowchart LR
@@ -36,30 +35,24 @@ flowchart LR
 | Frontend | Blade, Tailwind CSS, Alpine.js, Chart.js |
 | Build | Vite |
 | QR | chillerlan/php-qrcode (SVG Data URI) |
-| Presisi | bcmath |
+| Presisi | DECIMAL + BCMath |
 
-## Akun Demo
+Controller menjaga tanggung jawab HTTP tetap tipis. Logika BOM berada di `BomCalculatorService`, lifecycle pesanan dan stok di `OrderService`, serta KPI/forecast di `AnalyticsService`. Mutasi transaksi menggunakan pembatasan stok dan `lockForUpdate()` untuk mencegah pengurangan ganda.
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | `admin@dapurflow.local` | `AdminDemo123!` |
-| Operator | `operator@dapurflow.local` | `OperatorDemo123!` |
+## Persyaratan
 
-## Instalasi Lokal Windows
+- PHP 8.2 atau lebih baru
+- Composer
+- Node.js dan npm
+- MySQL 8 atau MariaDB 10.4+
+- Ekstensi PHP: `curl`, `pdo_mysql`, `mbstring`, `bcmath`, `gd`, dan `fileinfo`
+
+## Instalasi Lokal
 
 ```powershell
 git clone https://github.com/Mblakting/dapurflow.git dapurflow
 cd dapurflow
 composer install
-```
-
-Jika PHP XAMPP belum memiliki `curl` atau Composer melaporkan platform requirement `ext-curl`, aktifkan `extension=php_curl.dll` di `php.ini` atau gunakan fallback sementara:
-
-```powershell
-composer install --ignore-platform-req=ext-curl
-```
-
-```powershell
 npm install
 Copy-Item .env.example .env
 php artisan key:generate
@@ -86,11 +79,16 @@ npm run build
 php artisan serve
 ```
 
-### Troubleshooting
+Buka `http://127.0.0.1:8000`.
 
-- PHP 8.2-8.4 direkomendasikan. PHP 8.5 dapat berjalan tetapi menghasilkan beberapa deprecation notice.
-- Aktifkan `curl`, `pdo_mysql`, `mbstring`, `bcmath`, `gd`, dan `fileinfo` di `php.ini`.
-- Jika XAMPP menolak root dengan error `1130`, perbaiki grant akun MySQL atau akses melalui phpMyAdmin. Jangan mengganti `.env` ke SQLite untuk mode produksi.
+## Akun Contoh
+
+| Peran | Email | Password |
+|---|---|---|
+| Admin | `admin@dapurflow.local` | `AdminDemo123!` |
+| Operator | `operator@dapurflow.local` | `OperatorDemo123!` |
+
+Ubah kredensial ini sebelum deploy ke lingkungan bersama. Jangan menggunakan akun contoh pada layanan publik yang memuat data nyata.
 
 ## Analitik dan Database
 
@@ -101,6 +99,7 @@ php artisan serve
 ## Verifikasi
 
 ```powershell
+vendor\bin\pint --test
 php artisan test
 npm run build
 php artisan optimize:clear

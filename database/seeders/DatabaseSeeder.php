@@ -91,7 +91,7 @@ class DatabaseSeeder extends Seeder
             ['Bu Siti Aminah', '081234567890', 'Prambanan, Klaten', 'personal'],
             ['CV Sejahtera Klaten', '082233445566', 'Jl. Mayor Kusmanto, Klaten', 'corporate'],
             ['Keluarga Pak Darto', '085612345678', 'Manisrenggo, Klaten', 'event'],
-            ['SMK Kartini Klaten', '02723211555', 'Jl. Dr. Soeradji, Klaten', 'corporate'],
+            ['CV Kartini Catering', '02723211555', 'Jl. Kartini, Klaten', 'corporate'],
             ['Ibu Nurul Hidayah', '081328765432', 'Trucuk, Klaten', 'personal'],
             ['PGRI Cabang Klaten Tengah', '082155667788', 'Klaten Tengah', 'event'],
             ['Pak Arif Nugroho', '083812345678', 'Pedan, Klaten', 'personal'],
@@ -143,7 +143,7 @@ class DatabaseSeeder extends Seeder
                 'total_amount' => $totalAmount,
                 'total_hpp' => $totalHpp,
                 'stock_deducted_at' => in_array($status, ['prepping', 'quality_check', 'ready', 'delivered'], true) ? $eventDate->copy()->subDay() : null,
-                'notes' => $status === 'cancelled' ? 'Pesanan dibatalkan karena jadwal acara berubah.' : 'Pesanan simulasi untuk demonstrasi DapurFlow.',
+                'notes' => $status === 'cancelled' ? 'Pesanan dibatalkan karena jadwal acara berubah.' : 'Pesanan contoh untuk evaluasi operasional DapurFlow.',
             ]);
 
             $order->items()->create([
@@ -181,7 +181,7 @@ class DatabaseSeeder extends Seeder
                 'action' => 'order.seeded',
                 'entity_type' => 'Order',
                 'entity_id' => $order->id,
-                'meta' => ['status' => $status, 'mode' => 'demo'],
+                'meta' => ['status' => $status, 'mode' => 'sample'],
                 'ip_address' => '127.0.0.1',
                 'created_at' => $now,
             ]);
@@ -227,7 +227,7 @@ class DatabaseSeeder extends Seeder
             'action' => 'database.seeded',
             'entity_type' => 'Database',
             'entity_id' => null,
-            'meta' => ['mode' => 'demo', 'orders' => 35],
+            'meta' => ['mode' => 'sample', 'orders' => 35],
             'ip_address' => '127.0.0.1',
             'created_at' => $now,
         ]);
