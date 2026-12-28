@@ -99,6 +99,7 @@ class OrderService
     public function transitionStatus(Order $order, string $targetStatus, User $actor, ?string $note = null): Order
     {
         return DB::transaction(function () use ($order, $targetStatus, $actor, $note) {
+            // Lock the order while enforcing the configured state-machine transition.
             $locked = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
             $allowed = config("dapurflow.order_transitions.{$locked->status}", []);
             if (! in_array($targetStatus, $allowed, true)) {
@@ -107,6 +108,7 @@ class OrderService
 
             $stockDeducted = false;
 
+            // The locked order and transaction make this stock deduction a one-time atomic operation.
             if ($targetStatus === 'prepping' && $locked->stock_deducted_at === null) {
                 $requirements = [];
                 $items = $locked->items()->with('menuItem.recipeIngredients')->get();

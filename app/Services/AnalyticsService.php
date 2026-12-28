@@ -234,6 +234,7 @@ class AnalyticsService
 
         $result = [];
         foreach ($rows as $row) {
+            // w1 is the most recent week; the weights 0.4/0.3/0.2/0.1 decrease with recency.
             $wma = bcadd(
                 bcadd(bcmul((string) $row->w1, '0.4', 6), bcmul((string) $row->w2, '0.3', 6), 6),
                 bcadd(bcmul((string) $row->w3, '0.2', 6), bcmul((string) $row->w4, '0.1', 6), 6),
@@ -241,6 +242,7 @@ class AnalyticsService
             );
             $forecast = bcmul($wma, $scale, 3);
             $scheduledQty = $scheduledMap[(int) $row->id] ?? '0';
+            // Cover either forecast demand or already scheduled demand, whichever is greater.
             $projected = (float) $forecast >= (float) $scheduledQty ? $forecast : $scheduledQty;
             $gap = bcsub((string) $row->stock_qty, $projected, 3);
             $recommended = (float) $gap < 0 ? bcsub('0', $gap, 3) : '0.000';

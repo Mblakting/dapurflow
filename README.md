@@ -53,7 +53,7 @@ Controller menjaga tanggung jawab HTTP tetap tipis. Logika BOM berada di `BomCal
 git clone https://github.com/Mblakting/dapurflow.git dapurflow
 cd dapurflow
 composer install
-npm install
+npm ci
 Copy-Item .env.example .env
 php artisan key:generate
 ```
@@ -74,12 +74,15 @@ SESSION_SAME_SITE=lax
 ```
 
 ```powershell
+# Destruktif: perintah ini menghapus semua tabel pada database yang dikonfigurasi. Gunakan database lokal baru/khusus.
 php artisan migrate:fresh --seed
 npm run build
 php artisan serve
 ```
 
 Buka `http://127.0.0.1:8000`.
+
+Gunakan `npm ci` agar dependensi frontend mengikuti `package-lock.json`. Pada PHP 8.5, dependensi saat ini dapat menampilkan deprecation notice; notice tersebut tidak dengan sendirinya berarti instalasi atau test gagal.
 
 ## Akun Contoh
 

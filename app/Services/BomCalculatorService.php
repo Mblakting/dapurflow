@@ -44,6 +44,8 @@ class BomCalculatorService
             }
         }
 
+        // Pending/confirmed orders without a stock deduction reserve inventory virtually.
+        // Subtract those allocations and this preview from current stock to calculate any deficit.
         $allocated = DB::table('order_items')
             ->join('orders', 'orders.id', '=', 'order_items.order_id')
             ->join('menu_items', 'menu_items.id', '=', 'order_items.menu_item_id')
